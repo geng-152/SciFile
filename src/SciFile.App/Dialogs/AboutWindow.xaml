@@ -1,0 +1,47 @@
+<Window x:Class="SciFile.App.Dialogs.AboutWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关于 SciFile" Width="440" SizeToContent="Height" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" UseLayoutRounding="True"
+        Style="{DynamicResource App.Window}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="Body" Margin="22,20,22,16">
+            <DockPanel>
+                <Image x:Name="Logo" Source="{DynamicResource App.Startup.Logo}" Width="56" Height="56" Margin="0,0,14,0"/>
+                <StackPanel VerticalAlignment="Center">
+                    <WrapPanel>
+                        <TextBlock Text="SciFile" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="本地科研文件整理工具" VerticalAlignment="Center" Margin="12,5,0,0"
+                                   ToolTip="文件与整理信息保存在项目文件夹中。"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="Build" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource App.Text.Secondary}"/>
+                </StackPanel>
+            </DockPanel>
+            <StackPanel Margin="-4,14,0,0">
+                <StackPanel.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource App.LinkButton}">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="4,4"/>
+                        <Setter Property="Margin" Value="0,0,9,0"/>
+                    </Style>
+                </StackPanel.Resources>
+                <WrapPanel>
+                    <Button x:Name="Home" Content="官方网站" Click="OpenHome"/>
+                    <Button x:Name="CopyWebsite" Content="复制官网网址" Click="CopyHome"/>
+                    <Button x:Name="SourceLink" Content="GitHub 源码" Click="OpenSource"/>
+                </WrapPanel>
+                <WrapPanel>
+                    <Button Content="开源许可" Click="OpenLicense" ToolTip="GPL-3.0-only"/>
+                    <Button Content="第三方许可" Click="OpenNotices"/>
+                </WrapPanel>
+            </StackPanel>
+            <TextBox x:Name="HomeAddress" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed"
+                     AutomationProperties.Name="链接网址" Margin="0,6,0,0"/>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{DynamicResource App.Text.Secondary}"/>
+            <Button x:Name="ClosingButton" Content="关闭" IsCancel="True" IsDefault="True"
+                    Style="{DynamicResource App.DialogActionButton}" HorizontalAlignment="Right" Margin="0,10,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

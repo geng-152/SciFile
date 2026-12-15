@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>SciFile</AssemblyName>
+    <RootNamespace>SciFile.App</RootNamespace>
+    <Product>SciFile</Product>
+    <Version>0.1.0-beta.1</Version>
+    <FileVersion>$(Version.Replace('-beta.', '.'))</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ReleaseTag>v$(Version)</ReleaseTag>
+    <InstallerFileName>SciFile-$(Version)-win-x64-Setup.exe</InstallerFileName>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <WarningsAsErrors>$(WarningsAsErrors);CA1416</WarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <StartupObject>SciFile.App.Program</StartupObject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\Scifile.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Scifile.png" LogicalName="SciFile.StartupLogo.png" />
+    <AssemblyMetadata Include="ReleaseTag" Value="$(ReleaseTag)" />
+    <AssemblyMetadata Include="InstallerFileName" Value="$(InstallerFileName)" />
+    <None Update="Help\GPL-3.0.txt;Help\ThirdPartyNotices.txt;Rendering\Graph.hlsl"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <ProjectReference Include="..\SciFile.Core\SciFile.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
+  </ItemGroup>
+
+  <Target Name="BuildGraphSwap" BeforeTargets="CopyFilesToOutputDirectory"
+          Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true' and '$(Configuration)' != 'Release'"
+          Inputs="Rendering\Native\Workspace.cpp;Rendering\Native\Flip.cpp;Rendering\Native\build.cmd"
+          Outputs="$(IntermediateOutputPath)GraphNative\GraphSwap.dll">
+    <Exec Command="Rendering\Native\build.cmd &quot;$(IntermediateOutputPath)GraphNative&quot;" />
+  </Target>
+  <Target Name="BuildReleaseGraphSwap" BeforeTargets="CopyFilesToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(Configuration)' == 'Release'">
+    <Exec Command="Rendering\Native\build.cmd &quot;$(IntermediateOutputPath)GraphNative&quot; Release" />
+  </Target>
+  <Target Name="CopyGraphSwap" AfterTargets="CopyFilesToOutputDirectory" Condition="Exists('$(IntermediateOutputPath)GraphNative\GraphSwap.dll')">
+    <Copy SourceFiles="$(IntermediateOutputPath)GraphNative\GraphSwap.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="IncludeReleaseGraphSwap" AfterTargets="ComputeFilesToPublish" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="!Exists('$(IntermediateOutputPath)GraphNative\GraphSwap.dll')" Text="Release requires GraphSwap.dll." />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(IntermediateOutputPath)GraphNative\GraphSwap.dll"
+                             RelativePath="GraphSwap.dll" CopyToPublishDirectory="Always" />
+    </ItemGroup>
+  </Target>
+  <Target Name="IncludeRuntimeNotices" AfterTargets="ComputeFilesToPublish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="%(ResolvedRuntimePack.PackageDirectory)\LICENSE.TXT"
+                             Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'"
+                             RelativePath="Help\dotnet\LICENSE.TXT" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="%(ResolvedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT"
+                             Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'"
+                             RelativePath="Help\dotnet\THIRD-PARTY-NOTICES.TXT" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="%(ResolvedRuntimePack.PackageDirectory)\LICENSE"
+                             Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'"
+                             RelativePath="Help\dotnet\WindowsDesktop-LICENSE.TXT" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

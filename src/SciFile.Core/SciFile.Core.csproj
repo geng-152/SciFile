@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Migrations\001_init.sql" LogicalName="SciFile.Core.Data.Migrations.001_init.sql" />
+    <EmbeddedResource Include="Data\Migrations\002_file_mtime_precision.sql" LogicalName="SciFile.Core.Data.Migrations.002_file_mtime_precision.sql" />
+    <EmbeddedResource Include="Data\Migrations\003_phase2_core.sql" LogicalName="SciFile.Core.Data.Migrations.003_phase2_core.sql" />
+    <EmbeddedResource Include="Data\Migrations\004_field_types_and_ranges.sql" LogicalName="SciFile.Core.Data.Migrations.004_field_types_and_ranges.sql" />
+    <EmbeddedResource Include="Data\Migrations\005_default_ignore_rules_v2.sql" LogicalName="SciFile.Core.Data.Migrations.005_default_ignore_rules_v2.sql" />
+    <EmbeddedResource Include="Data\Migrations\006_project_rel_path.sql" LogicalName="SciFile.Core.Data.Migrations.006_project_rel_path.sql" />
+    <EmbeddedResource Include="Data\Migrations\007_file_identity.sql" LogicalName="SciFile.Core.Data.Migrations.007_file_identity.sql" />
+    <EmbeddedResource Include="Data\Migrations\008_characterization_kind.sql" LogicalName="SciFile.Core.Data.Migrations.008_characterization_kind.sql" />
+    <EmbeddedResource Include="Data\Migrations\009_derivation_auto_ack.sql" LogicalName="SciFile.Core.Data.Migrations.009_derivation_auto_ack.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

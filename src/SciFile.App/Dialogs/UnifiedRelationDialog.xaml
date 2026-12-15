@@ -1,0 +1,131 @@
+<Window xmlns:ui="clr-namespace:SciFile.App.Controls" x:Class="SciFile.App.Dialogs.UnifiedRelationDialog" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="添加关系" Width="760" Height="530" MinWidth="540" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <DataTemplate x:Key="RecordIdentity">
+            <StackPanel ToolTip="{Binding AccessibleLabel}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Context}" Foreground="{DynamicResource App.Text.Secondary}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="Editor">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock x:Name="CurrentRole" Foreground="{DynamicResource App.Text.Secondary}" Margin="0,0,0,4" />
+                <ContentControl x:Name="CurrentRecord" ContentTemplate="{StaticResource RecordIdentity}"
+                                HorizontalContentAlignment="Stretch" Focusable="False" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                <WrapPanel KeyboardNavigation.TabNavigation="Once">
+                    <RadioButton x:Name="Ordinary" GroupName="RelationKind" Content="普通关联" IsChecked="True" Margin="0,0,20,4" />
+                    <RadioButton x:Name="Source" GroupName="RelationKind" Content="设为来源（已选 → 当前）" Margin="0,0,20,4" />
+                    <RadioButton x:Name="Output" GroupName="RelationKind" Content="设为产出（当前 → 已选）" Margin="0,0,0,4" />
+                </WrapPanel>
+                <TextBlock x:Name="RelationHint" Foreground="{DynamicResource App.Text.Secondary}" TextWrapping="Wrap"
+                           MaxHeight="42" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </StackPanel>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Target="{Binding ElementName=SearchBox}" Content="搜索" Padding="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBox x:Name="SearchBox" Grid.Column="1" VerticalContentAlignment="Center"
+                                 ToolTip="按名称、编号或路径搜索" AutomationProperties.Name="按名称、编号或路径搜索" />
+                        <ui:OptionComboBox x:Name="KindFilter" Grid.Column="2" Width="100" Margin="8,0,0,0"
+                                           DisplayMemberPath="Label" AutomationProperties.Name="记录类型" />
+                    </Grid>
+                    <TextBlock x:Name="SearchFeedback" DockPanel.Dock="Bottom" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource App.Text.Secondary}" AutomationProperties.LiveSetting="Polite"
+                               Visibility="Collapsed" />
+                    <ListBox x:Name="CandidateList" SelectionMode="Multiple" Padding="0"
+                             Background="{DynamicResource App.Field.Background}" BorderBrush="{DynamicResource App.Card.Border}"
+                             BorderThickness="1" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                             TextSearch.TextPath="Name" AutomationProperties.Name="搜索结果">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=TwoWay}"
+                                          Focusable="False" Padding="0" Content="{Binding}"
+                                          ContentTemplate="{StaticResource RecordIdentity}" AutomationProperties.Name="{Binding AccessibleLabel}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <Border Grid.Column="2" Background="{DynamicResource App.Card.Background}" Padding="10,8"
+                        BorderBrush="{DynamicResource App.Card.Border}" BorderThickness="1" CornerRadius="6">
+                    <DockPanel>
+                        <TextBlock x:Name="SelectedRole" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ScrollViewer x:Name="SelectedTargetsScroll" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <ItemsControl x:Name="SelectedTargets" AutomationProperties.LabeledBy="{Binding ElementName=SelectedRole}">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
+                                        <Style.Triggers>
+                                            <!-- Fluent's scrollbar overlays the viewport. Keep the remove buttons beside it. -->
+                                            <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=SelectedTargetsScroll}" Value="Visible">
+                                                <Setter Property="Margin" Value="0,0,18,0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <Button DockPanel.Dock="Right" Content="×" Style="{DynamicResource App.QuietButton}"
+                                                    MinWidth="24" MinHeight="24" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                    Click="OnRemoveTarget" Tag="{Binding}"
+                                                    ToolTip="{Binding RemoveLabel}" AutomationProperties.Name="{Binding RemoveLabel}" />
+                                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RecordIdentity}"
+                                                            HorizontalContentAlignment="Stretch" Focusable="False" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="1" BorderBrush="{DynamicResource App.Card.Border}" BorderThickness="0,1,0,0"
+                Padding="0,10,0,0" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock x:Name="SaveFeedback" TextWrapping="Wrap" Margin="0,0,0,8"
+                           AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                <ui:ActionButtonPanel HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Content="取消" IsCancel="True" Style="{DynamicResource App.DialogActionButton}" />
+                    <Button x:Name="SaveButton" Content="确定" IsDefault="True" FontWeight="SemiBold"
+                            Style="{DynamicResource App.DialogActionButton}" />
+                </ui:ActionButtonPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
